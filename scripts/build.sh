@@ -25,7 +25,9 @@ fetch_pinned_jar() {
   if [[ -f "$target" ]] && echo "$expected  $target" | sha256sum --check --status; then return; fi
   local temp
   temp="$(mktemp "$deps/.download.XXXXXX")"
-  for candidate in "$primary" "${primary/repo.maven.apache.org/repo1.maven.org}"; do
+  local artifact_path="${primary#https://repo.maven.apache.org/maven2/}"
+  for candidate in "https://maven-central.storage-download.googleapis.com/maven2/$artifact_path" \
+                   "$primary" "${primary/repo.maven.apache.org/repo1.maven.org}"; do
     if curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 --output "$temp" "$candidate" &&
        echo "$expected  $temp" | sha256sum --check --status; then
       mv -f "$temp" "$target"
