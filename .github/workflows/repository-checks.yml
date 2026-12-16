@@ -25,9 +25,9 @@ jobs:
           test -x update.sh
           test -x scripts/build.sh
           ./scripts/build.sh
-          cp output/packages/SHA256SUMS /tmp/tmdb-first-SHA256SUMS
+          cp ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/SHA256SUMS ../../workspace/opensagetv-vibe-tmdb-Plugin/tmp/first-SHA256SUMS
           ./scripts/build.sh
-          cmp /tmp/tmdb-first-SHA256SUMS output/packages/SHA256SUMS
+          cmp ../../workspace/opensagetv-vibe-tmdb-Plugin/tmp/first-SHA256SUMS ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/SHA256SUMS
       - name: Reject private credentials and cache data
         run: |
           set -euo pipefail
@@ -42,6 +42,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: opensagetv-vibe-tmdb-Plugin-${{ github.sha }}
-          path: output/packages/
+          path: ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/
           if-no-files-found: error
           retention-days: 14

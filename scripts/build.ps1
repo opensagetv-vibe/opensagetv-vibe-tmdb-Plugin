@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$Deps = Join-Path $ProjectRoot '.deps'
-$Output = Join-Path $ProjectRoot 'output'
+$Deps = Join-Path $ProjectRoot '../../workspace/opensagetv-vibe-tmdb-Plugin/tmp/deps'
+$Output = Join-Path $ProjectRoot '../../workspace/opensagetv-vibe-tmdb-Plugin/output'
 $SqliteVersion = '3.53.2.1'
 $SqliteSha256 = 'f55e405ed96d5ffe629e05b7b51b059e1c7d64527c0cc90a972fbac06730ccc1'
 $SqliteJar = Join-Path $Deps "sqlite-jdbc-$SqliteVersion.jar"
@@ -63,7 +63,7 @@ if ($LASTEXITCODE) { throw 'TMDB test compilation failed' }
 if ($LASTEXITCODE) { throw 'TMDB tests failed' }
 $SageJar = $env:SAGETV_COMPILE_JAR
 if (!$SageJar) {
-  $Candidate = Join-Path (Split-Path -Parent $ProjectRoot) 'opensagetv-vibe-core/build/release/Sage.jar'
+  $Candidate = Join-Path (Split-Path -Parent $ProjectRoot) '../workspace/opensagetv-vibe-FFmpeg-Plugin/tmp/deps/stock/Sage.jar'
   if (Test-Path -LiteralPath $Candidate) { $SageJar = $Candidate }
 }
 if ($SageJar) {

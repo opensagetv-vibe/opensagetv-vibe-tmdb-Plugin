@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-deps="$root/.deps"
-out="$root/output"
+python3 "$root/workspace.py" >/dev/null
+deps="$root/../../workspace/opensagetv-vibe-tmdb-Plugin/tmp/deps"
+out="$root/../../workspace/opensagetv-vibe-tmdb-Plugin/output"
 sqlite_version=3.53.2.1
 sqlite_sha256=f55e405ed96d5ffe629e05b7b51b059e1c7d64527c0cc90a972fbac06730ccc1
 sqlite_jar="$deps/sqlite-jdbc-$sqlite_version.jar"
@@ -27,7 +28,7 @@ if [[ ! -f "$gson_jar" ]]; then
   curl --fail --location --retry 3 --output "$gson_jar" "$gson_url"
 fi
 echo "$gson_sha256  $gson_jar" | sha256sum --check --status
-rm -rf "$out"
+rm -rf "$out/api-classes" "$out/classes" "$out/test-classes" "$out/plugin-stage"
 mkdir -p "$out/api-classes" "$out/classes" "$out/test-classes" "$out/packages"
 mapfile -t api_sources < <(find "$root/source/compileOnly/java" -name '*.java' -type f | sort)
 mapfile -t main_sources < <(find "$root/source/main/java" -name '*.java' -type f | sort)
@@ -38,8 +39,8 @@ javac -encoding UTF-8 -Xlint:all,-classfile --release 8 -classpath "$out/api-cla
 javac -encoding UTF-8 -Xlint:all,-classfile --release 8 -classpath "$out/api-classes:$out/classes:$classpath" -d "$out/test-classes" "${test_sources[@]}"
 java -classpath "$out/test-classes:$out/api-classes:$out/classes:$classpath" org.opensagetv.vibe.tmdb.TestRunner
 sage_jar="${SAGETV_COMPILE_JAR:-}"
-if [[ -z "$sage_jar" && -f /work/sagetv/build/release/Sage.jar ]]; then
-  sage_jar=/work/sagetv/build/release/Sage.jar
+if [[ -z "$sage_jar" && -f "$root/../opensagetv-vibe-FFmpeg-Plugin/.deps/stock/Sage.jar" ]]; then
+  sage_jar="$root/../opensagetv-vibe-FFmpeg-Plugin/.deps/stock/Sage.jar"
 fi
 if [[ -n "$sage_jar" ]]; then
   test -f "$sage_jar" || { echo "ERROR: SAGETV_COMPILE_JAR does not exist: $sage_jar" >&2; exit 1; }
