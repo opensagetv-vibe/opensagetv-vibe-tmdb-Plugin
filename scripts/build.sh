@@ -20,14 +20,24 @@ archive_epoch="${SOURCE_DATE_EPOCH:-946684800}"
 }
 
 mkdir -p "$deps"
-if [[ ! -f "$sqlite_jar" ]]; then
-  curl --fail --location --retry 3 --output "$sqlite_jar" "$sqlite_url"
-fi
-echo "$sqlite_sha256  $sqlite_jar" | sha256sum --check --status
-if [[ ! -f "$gson_jar" ]]; then
-  curl --fail --location --retry 3 --output "$gson_jar" "$gson_url"
-fi
-echo "$gson_sha256  $gson_jar" | sha256sum --check --status
+fetch_pinned_jar() {
+  local target="$1" expected="$2" primary="$3" candidate
+  if [[ -f "$target" ]] && echo "$expected  $target" | sha256sum --check --status; then return; fi
+  local temp
+  temp="$(mktemp "$deps/.download.XXXXXX")"
+  for candidate in "$primary" "${primary/repo.maven.apache.org/repo1.maven.org}"; do
+    if curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 --output "$temp" "$candidate" &&
+       echo "$expected  $temp" | sha256sum --check --status; then
+      mv -f "$temp" "$target"
+      return
+    fi
+  done
+  rm -f "$temp"
+  echo "ERROR: pinned dependency could not be downloaded and verified: $target" >&2
+  return 1
+}
+fetch_pinned_jar "$sqlite_jar" "$sqlite_sha256" "$sqlite_url"
+fetch_pinned_jar "$gson_jar" "$gson_sha256" "$gson_url"
 rm -rf "$out/api-classes" "$out/classes" "$out/test-classes" "$out/plugin-stage"
 mkdir -p "$out/api-classes" "$out/classes" "$out/test-classes" "$out/packages"
 mapfile -t api_sources < <(find "$root/source/compileOnly/java" -name '*.java' -type f | sort)

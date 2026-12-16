@@ -28,6 +28,9 @@ jobs:
           cp ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/SHA256SUMS ../../workspace/opensagetv-vibe-tmdb-Plugin/tmp/first-SHA256SUMS
           ./scripts/build.sh
           cmp ../../workspace/opensagetv-vibe-tmdb-Plugin/tmp/first-SHA256SUMS ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/SHA256SUMS
+          artifact_dir="$(mktemp -d "$RUNNER_TEMP/tmdb-plugin.XXXXXX")"
+          cp -a ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/. "$artifact_dir/"
+          echo "VIBE_CI_ARTIFACT_DIR=$artifact_dir" >> "$GITHUB_ENV"
       - name: Reject private credentials and cache data
         run: |
           set -euo pipefail
@@ -42,6 +45,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: opensagetv-vibe-tmdb-Plugin-${{ github.sha }}
-          path: ../../workspace/opensagetv-vibe-tmdb-Plugin/output/packages/
+          path: ${{ env.VIBE_CI_ARTIFACT_DIR }}
           if-no-files-found: error
           retention-days: 14
